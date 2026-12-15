@@ -19,6 +19,13 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  LIBRARIES: >-
+    Tellurian.Trains.Communications.Interfaces
+    Tellurian.Trains.Communications.Channels
+    Tellurian.Trains.Protocols.LocoNet
+    Tellurian.Trains.Protocols.XpressNet
+    Tellurian.Trains.Adapters.LocoNet
+    Tellurian.Trains.Adapters.Z21
 
 jobs:
   publish:
@@ -62,9 +69,14 @@ jobs:
         if: steps.version.outputs.publish == 'true'
         run: dotnet test --configuration Release
 
+      # One project at a time: packing the solution at once fails on Linux with a circular target
+      # dependency (MSB4006), as the projects also pack on build (GeneratePackageOnBuild).
       - name: Pack
         if: steps.version.outputs.publish == 'true'
-        run: dotnet pack --configuration Release --output nupkgs
+        run: |
+          for library in $LIBRARIES; do
+            dotnet pack "$library" --configuration Release --output nupkgs
+          done
 
       # Trusted publishing policy on nuget.org: owner tellurian, repository tellurianinteractive/Tellurian.Trains.Communications,
       # workflow publish.yml. The user is the nuget.org profile name, not a secret; the API key lives about an hour.
