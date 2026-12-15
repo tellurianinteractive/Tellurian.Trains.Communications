@@ -1,9 +1,18 @@
 # General Release Notes
-This document provides an overview of the 
-hanges, improvements, and fixes included in releases of **Tellurian.Trains.Control** series of NuGet-packages.
+This document provides an overview of the
+changes, improvements, and fixes included in releases of **Tellurian.Trains.Communications** series of NuGet-packages.
 Each NuGet-package may have its own specific release notes, which can be found in their respective repositories and on NuGet.
 
 ## Releases
+
+### Release 1.8.1
+Released 2026-12-15
+
+**Bug Fixes**
+- **LocoNet: driving works on strict command stations (e.g. Digitrax DCS210/DCS240).** They silently ignore speed and function writes to a slot that is not in use. When the slot reply for a locomotive address is not `InUse`, the adapter now activates the slot with a null move (`OPC_MOVE_SLOTS` with source = destination) before driving. Command stations that activate the slot on the first write are unaffected.
+
+**Other**
+- Packages are published with nuget.org trusted publishing; the package's project and repository links point to the renamed repository, `Tellurian.Trains.Communications`.
 
 ### Version 1.8.0 - Z21 Communication Improvements: Send Throttling, Accessory Pairing, and NMRA Mapping
 Release date 2026-04-17

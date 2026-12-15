@@ -86,7 +86,7 @@ Use `Microsoft.Extensions.Logging`. Precede logging statements with checks like 
 ## Additional Context
 
 - Each project has its own `CLAUDE.md` with project-specific implementation details
-- Agent guidelines in `.agent_guidelines/` folder provide detailed conventions
+- Code review and definition of done: user-level `tellurian-review` skill (common to all Tellurian.Trains repos)
 - **Exclude** documents in `Specifications/Non-essential specifications/` and `Specifications/Processed documents/` - focus on code
 
 ## Local NuGet Development

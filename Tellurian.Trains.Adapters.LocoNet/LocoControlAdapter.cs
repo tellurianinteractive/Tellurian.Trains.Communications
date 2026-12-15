@@ -136,43 +136,67 @@ public sealed partial class Adapter : ILoco
         await _slotRequestSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var tcs = new TaskCompletionSource<SlotData>(TaskCreationOptions.RunContinuationsAsynchronously);
-            lock (_slotLock)
+            var slotData = await SendAndAwaitSlotReplyAsync(
+                new GetLocoAddressCommand(address),
+                $"GetLocoAddressCommand for address {address.Number}",
+                cancellationToken).ConfigureAwait(false);
+            if (slotData is null) return null;
+
+            // Strict command stations (e.g. Digitrax DCS210/240) silently drop speed and
+            // function writes to a slot in COMMON/IDLE/FREE state. A null OPC_MOVE_SLOTS
+            // (src == dst) promotes the slot to IN_USE. Lenient stations auto-promote
+            // on the first write, so sending it unconditionally when not already IN_USE
+            // is harmless and works on both.
+            if (slotData.Status != SlotStatus.InUse)
             {
-                _pendingSlotRequest = tcs;
+                var activated = await SendAndAwaitSlotReplyAsync(
+                    MoveSlotCommand.Activate(slotData.SlotNumber),
+                    $"MoveSlotCommand.Activate for slot {slotData.SlotNumber}",
+                    cancellationToken).ConfigureAwait(false);
+                if (activated is not null) slotData = activated;
             }
 
-            try
-            {
-                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                cts.CancelAfter(TimeSpan.FromSeconds(3));
-
-                var sent = await SendAsync(new GetLocoAddressCommand(address), cancellationToken).ConfigureAwait(false);
-                if (!sent)
-                {
-                    _logger.LogWarning("Failed to send GetLocoAddressCommand for address {Address}", address.Number);
-                    return null;
-                }
-
-                var slotData = await tcs.Task.WaitAsync(cts.Token).ConfigureAwait(false);
-                return slotData;
-            }
-            catch (OperationCanceledException)
-            {
-                _logger.LogWarning("Timeout waiting for slot data for address {Address}", address.Number);
-                return null;
-            }
-            finally
-            {
-                lock (_slotLock)
-                {
-                    _pendingSlotRequest = null;
-                }
-            }
+            return slotData;
         }
         finally
         {
             _slotRequestSemaphore.Release();
+        }
+    }
+
+    private async Task<SlotData?> SendAndAwaitSlotReplyAsync(Command command, string description, CancellationToken cancellationToken)
+    {
+        var tcs = new TaskCompletionSource<SlotData>(TaskCreationOptions.RunContinuationsAsynchronously);
+        lock (_slotLock)
+        {
+            _pendingSlotRequest = tcs;
+        }
+
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(TimeSpan.FromSeconds(3));
+
+            var sent = await SendAsync(command, cancellationToken).ConfigureAwait(false);
+            if (!sent)
+            {
+                _logger.LogWarning("Failed to send {Description}", description);
+                return null;
+            }
+
+            return await tcs.Task.WaitAsync(cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            _logger.LogWarning("Timeout waiting for slot reply to {Description}", description);
+            return null;
+        }
+        finally
+        {
+            lock (_slotLock)
+            {
+                _pendingSlotRequest = null;
+            }
         }
     }
 }
