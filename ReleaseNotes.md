@@ -5,8 +5,11 @@ Each NuGet-package may have its own specific release notes, which can be found i
 
 ## Releases
 
-### Release 1.8.1
+### Release 1.9.0
 Released 2026-12-15
+
+**Breaking Changes**
+- **The packages target .NET 11 only.** Applications on .NET 10 keep using 1.8.0 until they move to .NET 11. `System.IO.Ports` is updated to 11.0.1; `Microsoft.Extensions.Logging.Abstractions` is no longer a package dependency, as it is part of .NET 11.
 
 **Bug Fixes**
 - **LocoNet: driving works on strict command stations (e.g. Digitrax DCS210/DCS240).** They silently ignore speed and function writes to a slot that is not in use. When the slot reply for a locomotive address is not `InUse`, the adapter now activates the slot with a null move (`OPC_MOVE_SLOTS` with source = destination) before driving. Command stations that activate the slot on the first write are unaffected.
