@@ -9,8 +9,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Authors>Stefan Fjällemark, Tellurian Interactive</Authors>
 		<Copyright>Stefan Fjällemark, Tellurian Interactive</Copyright>
-		<PackageProjectUrl>https://github.com/tellurianinteractive/Tellurian.Train.Control</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/tellurianinteractive/Tellurian.Train.Control</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/tellurianinteractive/Tellurian.Trains.Communications</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/tellurianinteractive/Tellurian.Trains.Communications</RepositoryUrl>
 		<PackageTags>Model Railway Control, XpressNet, LocoNet, Roco Z21</PackageTags>
 		<NeutralLanguage>en-GB</NeutralLanguage>
 	</PropertyGroup>

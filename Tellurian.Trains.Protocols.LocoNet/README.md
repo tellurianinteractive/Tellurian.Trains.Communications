@@ -751,7 +751,7 @@ This library is part of the Tellurian.Trains project.
 ## Support
 
 For issues, questions, or contributions:
-- GitHub Issues: [Tellurian.Trains.Control](https://github.com/tellurianinteractive/Tellurian.Trains.Control)
+- GitHub Issues: [Tellurian.Trains.Communications](https://github.com/tellurianinteractive/Tellurian.Trains.Communications/issues)
 
 ## Acknowledgments
 
